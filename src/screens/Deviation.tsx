@@ -142,8 +142,13 @@ function RequestCard({
     <Card
       className={cx(
         "flex flex-col border p-5 transition",
-        decision === "accept" ? "border-danger" : decision === "hold" ? "border-accent" : "border-transparent",
-        decision === "defer" && "opacity-75",
+        decision === "accept"
+          ? "border-danger"
+          : decision === "hold"
+            ? "border-accent"
+            : decision === "defer"
+              ? "border-dashed border-[var(--colorNeutralStrokeAccessible)]"
+              : "border-transparent",
       )}
     >
       <p className="text-lg font-semibold leading-snug">"{r.request}"</p>

@@ -235,7 +235,7 @@ export function ComparePanel({ entries, setEntries, openRecordEntry, onClose }: 
                             const says = showSays ? shown.filter((e) => e.claimed?.id === c.id && e.actual?.id !== c.id) : [];
                             return (
                               <div key={c.id} className="min-h-[4.5rem] rounded border border-line bg-surface-2/50 p-1.5">
-                                <div className="text-[0.625rem] font-semibold text-muted">{grid.coherence.find((x) => x.id === c.coherence)?.label}</div>
+                                <div className="text-xs font-semibold text-muted">{grid.coherence.find((x) => x.id === c.coherence)?.label}</div>
                                 <div className="mt-1 flex flex-wrap gap-1">
                                   {does.map((e) => (
                                     <span key={e.key} className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-surface" title={`${e.name}: does`}>
