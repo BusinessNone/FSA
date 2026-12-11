@@ -8,6 +8,8 @@ Every color, radius, shadow and font comes from Fluent tokens. The theme is Flue
 
 ## Run it locally
 
+Requires Node 22.12 or later (Wrangler and Vite set this floor).
+
 ```bash
 npm install
 npm run dev        # validates content, then serves app + Worker at http://localhost:5173
