@@ -1,11 +1,26 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  DrawerBody,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerHeaderTitle,
+  Field,
+  Input,
+  Link,
+  MessageBar,
+  MessageBarActions,
+  MessageBarBody,
+  OverlayDrawer,
+  Select,
+  Textarea,
+} from "@fluentui/react-components";
 import type { Profile } from "../../shared/schema";
 import type { PlacementResponse } from "../../shared/api";
 import { cellId } from "../../shared/api";
 import { cellById, client, compare, intake, meridianAnswers } from "../content";
 import { defaultProfile, exportRecord, importRecord, recordFileName, recordToCsv, type RecordState } from "../lib/record";
 import { downloadText } from "../lib/markdown";
-import { Button, cx, Icon, SectionLabel } from "./ui";
+import { Button, cx, Icon, IconButton, SectionLabel } from "./ui";
 
 const fields: { key: keyof Profile; label: string; placeholder?: string; wide?: boolean }[] = [
   { key: "name", label: "Customer name", wide: true },
@@ -34,10 +49,7 @@ export function RecordPanel({ record, placement, setProfile, setNotes, onLoad, s
 
   useEffect(() => {
     firstField.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   const claimedCell = cellById(cellId(record.claimed.row, record.claimed.column));
   const actualCell = placement ? cellById(placement.cell) : undefined;
@@ -69,52 +81,44 @@ export function RecordPanel({ record, placement, setProfile, setNotes, onLoad, s
     onLoad({ profile: defaultProfile(), claimed: { ...intake.claim.meridian }, answers: { ...meridianAnswers }, questionNotes: {}, notes: "" });
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="record-title">
-      <button type="button" aria-label="Close customer record" className="absolute inset-0 bg-[#00153d]/50" onClick={onClose} />
-      <aside className="animate-rise relative flex h-full w-full max-w-xl flex-col overflow-y-auto bg-surface shadow-2xl">
-        <header className="flex items-start justify-between gap-3 border-b border-line bg-surface-2 px-5 py-4">
-          <div>
-            <h2 id="record-title" className="text-lg font-bold text-ink">
-              Customer record
-            </h2>
-            <p className="mt-0.5 text-xs text-muted">{client.record.notice}</p>
-          </div>
-          <Button variant="ghost" onClick={onClose} aria-label="Close" className="-mr-2">
-            ×
-          </Button>
-        </header>
+    <OverlayDrawer open position="end" size="medium" onOpenChange={(_, d) => !d.open && onClose()}>
+        <DrawerHeader>
+          <DrawerHeaderTitle action={<IconButton label="Close customer record" icon={<Icon name="dismiss" />} onClick={onClose} />}>
+            Customer record
+          </DrawerHeaderTitle>
+          <p className="text-xs text-muted">{client.record.notice}</p>
+        </DrawerHeader>
 
-        <div className="space-y-6 px-5 py-5">
+        <DrawerBody>
+        <div className="space-y-6 pb-4 pt-1">
           {saved && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/40 bg-accent-soft px-3 py-2.5 text-sm">
-              <span>
+            <MessageBar intent="info" layout="multiline">
+              <MessageBarBody>
                 A saved copy of <span className="font-semibold">{saved.profile.name}</span> is in this browser.
-              </span>
-              <span className="flex gap-3 text-xs font-semibold">
-                <button type="button" onClick={() => onLoad(saved)} className="text-accent-text hover:underline">
+              </MessageBarBody>
+              <MessageBarActions>
+                <Button size="small" onClick={() => onLoad(saved)}>
                   Resume it
-                </button>
-                <button type="button" onClick={onDiscardSaved} className="text-muted hover:underline">
+                </Button>
+                <Button size="small" variant="ghost" onClick={onDiscardSaved}>
                   Discard
-                </button>
-              </span>
-            </div>
+                </Button>
+              </MessageBarActions>
+            </MessageBar>
           )}
           <section>
             <SectionLabel>Facts and figures</SectionLabel>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <IndustryPicker profile={record.profile} setProfile={setProfile} />
               {fields.map((f, i) => (
-                <label key={f.key} className={cx("block text-sm", f.wide && "sm:col-span-2")}>
-                  <span className="mb-1 block text-xs font-semibold text-muted">{f.label}</span>
-                  <input
+                <Field key={f.key} label={f.label} className={cx(f.wide && "sm:col-span-2")}>
+                  <Input
                     ref={i === 0 ? firstField : undefined}
                     value={record.profile[f.key]}
                     placeholder={f.placeholder}
-                    onChange={(e) => setProfile({ ...record.profile, [f.key]: e.target.value })}
-                    className="w-full rounded border border-line bg-surface px-2.5 py-1.5 text-ink focus:border-accent"
+                    onChange={(_, d) => setProfile({ ...record.profile, [f.key]: d.value })}
                   />
-                </label>
+                </Field>
               ))}
             </div>
           </section>
@@ -135,35 +139,29 @@ export function RecordPanel({ record, placement, setProfile, setNotes, onLoad, s
           </section>
 
           <section>
-            <label className="block text-sm">
-              <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">General notes</span>
-              <textarea
-                value={record.notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={4}
-                placeholder="Context, stakeholders, next steps"
-                className="w-full rounded border border-line bg-surface px-2.5 py-1.5 text-ink focus:border-accent"
-              />
-            </label>
+            <Field label="General notes">
+              <Textarea value={record.notes} onChange={(_, d) => setNotes(d.value)} rows={4} resize="vertical" placeholder="Context, stakeholders, next steps" />
+            </Field>
           </section>
         </div>
+        </DrawerBody>
 
-        <footer className="mt-auto space-y-3 border-t border-line bg-surface-2 px-5 py-4">
+        <DrawerFooter className="!flex-col !items-stretch border-t border-line">
           {message && (
             <p className="text-sm text-ink" role="status">
               {message}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => exportAs("json")} className="inline-flex items-center gap-1.5 rounded bg-accent-text px-4 py-1.5 text-sm font-semibold text-white hover:opacity-90 dark:bg-accent dark:text-accent-ink">
-              <Icon name="download" /> Export JSON
-            </button>
-            <button type="button" onClick={() => exportAs("csv")} className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-4 py-1.5 text-sm font-semibold text-ink hover:bg-surface-2">
-              <Icon name="download" /> Export CSV
-            </button>
-            <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-4 py-1.5 text-sm font-semibold text-ink hover:bg-surface-2">
-              Reimport past answers…
-            </button>
+            <Button variant="primary" icon={<Icon name="download" />} onClick={() => exportAs("json")}>
+              Export JSON
+            </Button>
+            <Button icon={<Icon name="download" />} onClick={() => exportAs("csv")}>
+              Export CSV
+            </Button>
+            <Button icon={<Icon name="upload" />} onClick={() => fileInput.current?.click()}>
+              Reimport past answers
+            </Button>
             <input
               ref={fileInput}
               type="file"
@@ -175,36 +173,32 @@ export function RecordPanel({ record, placement, setProfile, setNotes, onLoad, s
               }}
             />
           </div>
-          <div className="flex flex-wrap gap-3 text-xs">
-            <button type="button" onClick={newCustomer} className="font-semibold text-accent-text hover:underline">
+          <div className="flex flex-wrap gap-4 text-sm">
+            <Link as="button" onClick={newCustomer}>
               Start a new customer
-            </button>
-            <button type="button" onClick={backToDemo} className="font-semibold text-muted hover:underline">
+            </Link>
+            <Link as="button" appearance="subtle" onClick={backToDemo}>
               Back to the {client.shortName} demo
-            </button>
+            </Link>
           </div>
-        </footer>
-      </aside>
-    </div>
+        </DrawerFooter>
+    </OverlayDrawer>
   );
 }
 
-const selectClass = "w-full rounded border border-line bg-surface px-2 py-1.5 text-ink focus:border-accent";
 
 function IndustryPicker({ profile, setProfile }: { profile: Profile; setProfile: (p: Profile) => void }) {
   const known = compare.industries.find((i) => i.name === profile.industry);
   const sectors = known?.sectors ?? [];
   return (
     <>
-      <label className="block text-sm">
-        <span className="mb-1 block text-xs font-semibold text-muted">Industry</span>
-        <select
+      <Field label="Industry">
+        <Select
           value={profile.industry}
-          onChange={(e) => {
-            const next = compare.industries.find((i) => i.name === e.target.value);
-            setProfile({ ...profile, industry: e.target.value, sector: next?.sectors.length === 1 ? next.sectors[0] : "" });
+          onChange={(_, d) => {
+            const next = compare.industries.find((i) => i.name === d.value);
+            setProfile({ ...profile, industry: d.value, sector: next?.sectors.length === 1 ? next.sectors[0] : "" });
           }}
-          className={selectClass}
         >
           <option value="">Choose an industry</option>
           {compare.industries.map((i) => (
@@ -213,11 +207,10 @@ function IndustryPicker({ profile, setProfile }: { profile: Profile; setProfile:
             </option>
           ))}
           {profile.industry && !known && <option value={profile.industry}>{profile.industry} (unlisted)</option>}
-        </select>
-      </label>
-      <label className="block text-sm">
-        <span className="mb-1 block text-xs font-semibold text-muted">Sector</span>
-        <select value={profile.sector} onChange={(e) => setProfile({ ...profile, sector: e.target.value })} disabled={!known} className={cx(selectClass, "disabled:opacity-50")}>
+        </Select>
+      </Field>
+      <Field label="Sector">
+        <Select value={profile.sector} onChange={(_, d) => setProfile({ ...profile, sector: d.value })} disabled={!known}>
           <option value="">{known ? "Choose a sector" : "Choose an industry first"}</option>
           {sectors.map((sct) => (
             <option key={sct} value={sct}>
@@ -225,9 +218,9 @@ function IndustryPicker({ profile, setProfile }: { profile: Profile; setProfile:
             </option>
           ))}
           {profile.sector && known && !sectors.includes(profile.sector) && <option value={profile.sector}>{profile.sector} (unlisted)</option>}
-        </select>
-      </label>
-      <p className="-mt-1 text-[0.7rem] text-muted sm:col-span-2">Industries and sectors follow {compare.industriesSource}.</p>
+        </Select>
+      </Field>
+      <p className="-mt-1 text-xs text-muted sm:col-span-2">Industries and sectors follow {compare.industriesSource}.</p>
     </>
   );
 }

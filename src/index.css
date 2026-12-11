@@ -3,7 +3,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-sans: var(--fontFamilyBase);
+  --font-mono: var(--fontFamilyMonospace);
+  --radius-xs: var(--borderRadiusSmall);
+  --radius-sm: var(--borderRadiusMedium);
+  --radius-md: var(--borderRadiusMedium);
+  --radius-lg: var(--borderRadiusLarge);
+  --radius-xl: var(--borderRadiusXLarge);
+  --radius-2xl: var(--borderRadiusXLarge);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -35,110 +42,92 @@
   --color-grid-head: var(--grid-head);
   --color-grid-head-ink: var(--grid-head-ink);
   --color-coh-aligned: var(--coh-aligned);
+  --color-coh-aligned-ink: var(--coh-aligned-ink);
   --color-coh-transitional: var(--coh-transitional);
+  --color-coh-transitional-ink: var(--coh-transitional-ink);
   --color-coh-incoherent: var(--coh-incoherent);
-  --color-coh-ink: var(--coh-ink);
-  --color-coh-ink-inverse: var(--coh-ink-inverse);
+  --color-coh-incoherent-ink: var(--coh-incoherent-ink);
+  --color-coh-trap: var(--coh-trap);
 }
 
-/* RSM 2024 palette: navy 00153D, blue 009CDE, green 3F9C35, grays 888B8D / 63666A / CCCFCF. */
+/* Fluent 2: every app color is a Fluent design token. useTheme() writes the active theme's
+   tokens (webLightTheme or webDarkTheme) as CSS variables on <html>, so these resolve everywhere,
+   portals included. */
 :root {
-  --bg: #f2f5f9;
-  --surface: #ffffff;
-  --surface-2: #edf1f6;
-  --line: #d6dbe2;
-  --ink: #00153d;
-  --muted: #63666a;
-  --accent: #009cde;
-  --accent-soft: #e3f4fb;
-  --accent-ink: #00153d;
-  --accent-text: #0074a6;
-  --primary: #00153d;
-  --primary-ink: #ffffff;
-  --positive: #3f9c35;
-  --positive-soft: #e8f4e6;
-  --warn: #a15c07;
-  --warn-soft: #fcf1e1;
-  --danger: #c2322b;
-  --danger-soft: #fde8e7;
-  --side: #00153d;
-  --side-2: #0b2a5c;
-  --side-line: #1b3869;
-  --side-ink: #ffffff;
-  --side-muted: #a3b3cc;
-  --grid-head: #00153d;
-  --grid-head-ink: #ffffff;
-  /* Maturity ramp: one RSM blue, Coherent darkest to Incoherent lightest (validated ordinal). */
-  --mat-1: #00153d;
-  --mat-2: #0b4f8a;
-  --mat-3: #0077b8;
-  --mat-4: #0095d6;
-  --mat-5: #4fb0de;
-  --mat-ink-1: #ffffff;
-  --mat-ink-2: #ffffff;
-  --mat-ink-3: #ffffff;
-  --mat-ink-4: #00153d;
-  --mat-ink-5: #00153d;
-  --coh-aligned: #009cde;
-  --coh-transitional: #cccfcf;
-  --coh-incoherent: #63666a;
-  --coh-ink: #00153d;
-  --coh-ink-inverse: #ffffff;
-  --card-shadow: 0 1px 2px rgb(0 21 61 / 0.04), 0 8px 24px rgb(0 21 61 / 0.07);
-  --stepper-bg: linear-gradient(160deg, #00153d 0%, #0b3a73 60%, #007fc0 125%);
+  --bg: var(--colorNeutralBackground3);
+  --surface: var(--colorNeutralBackground1);
+  --surface-2: var(--colorNeutralBackground2);
+  --line: var(--colorNeutralStroke2);
+  --ink: var(--colorNeutralForeground1);
+  --muted: var(--colorNeutralForeground3);
+  --accent: var(--colorBrandBackground);
+  --accent-soft: var(--colorBrandBackground2);
+  --accent-ink: var(--colorNeutralForegroundOnBrand);
+  --accent-text: var(--colorBrandForeground1);
+  --primary: var(--colorBrandBackground);
+  --primary-ink: var(--colorNeutralForegroundOnBrand);
+  --positive: var(--colorStatusSuccessForeground1);
+  --positive-soft: var(--colorStatusSuccessBackground1);
+  --warn: var(--colorStatusWarningForeground1);
+  --warn-soft: var(--colorStatusWarningBackground1);
+  --danger: var(--colorStatusDangerForeground1);
+  --danger-soft: var(--colorStatusDangerBackground1);
+  /* Left nav on colorNeutralBackground2. */
+  --side: var(--colorNeutralBackground2);
+  --side-2: var(--colorNeutralBackground2Selected);
+  --side-line: var(--colorNeutralStroke2);
+  --side-ink: var(--colorNeutralForeground1);
+  --side-muted: var(--colorNeutralForeground3);
+  --grid-head: var(--colorBrandBackgroundPressed);
+  --grid-head-ink: var(--colorNeutralForegroundOnBrand);
+  /* Maturity ramp from the Fluent brand ramp: Coherent darkest to Incoherent lightest. */
+  --mat-1: var(--colorBrandBackgroundPressed);
+  --mat-2: var(--colorBrandBackgroundSelected);
+  --mat-3: var(--colorBrandBackground);
+  --mat-4: var(--colorBrandForegroundInverted);
+  --mat-5: var(--colorBrandBackgroundInvertedPressed);
+  --mat-ink-1: var(--colorNeutralForegroundOnBrand);
+  --mat-ink-2: var(--colorNeutralForegroundOnBrand);
+  --mat-ink-3: var(--colorNeutralForegroundOnBrand);
+  --mat-ink-4: var(--colorNeutralForeground1);
+  --mat-ink-5: var(--colorNeutralForeground1);
+  /* TOM coherence fills: brand aligned, light neutral transitional, strong neutral incoherent. */
+  --coh-aligned: var(--colorBrandBackground);
+  --coh-aligned-ink: var(--colorNeutralForegroundOnBrand);
+  --coh-transitional: var(--colorNeutralStroke1);
+  --coh-transitional-ink: var(--colorNeutralForeground1);
+  --coh-incoherent: var(--colorNeutralForeground3);
+  --coh-incoherent-ink: var(--colorNeutralForegroundInverted);
+  --coh-trap: var(--colorPaletteGreenBorder2);
+  --card-shadow: var(--shadow4);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #000b21;
-  --surface: #0a1b3a;
-  --surface-2: #10264b;
-  --line: #1e375f;
-  --ink: #e9eef6;
-  --muted: #9aa8bd;
-  --accent: #33afe4;
-  --accent-soft: rgb(51 175 228 / 0.14);
-  --accent-ink: #00153d;
-  --accent-text: #66c3eb;
-  --primary: #33afe4;
-  --primary-ink: #00153d;
-  --positive: #6cc05f;
-  --positive-soft: rgb(108 192 95 / 0.14);
-  --warn: #f0b44c;
-  --warn-soft: rgb(240 180 76 / 0.14);
-  --danger: #ff6b63;
-  --danger-soft: rgb(255 107 99 / 0.14);
-  --side: #00102f;
-  --side-2: #0a2250;
-  --side-line: #17305c;
-  --grid-head: #0b2a5c;
-  --grid-head-ink: #ffffff;
-  /* Dark mode takes its own validated steps: Coherent brightest on the dark surface. */
-  --mat-1: #d6effa;
-  --mat-2: #99d6f2;
-  --mat-3: #4fb8e8;
-  --mat-4: #1a8fcc;
-  --mat-5: #136a9c;
-  --mat-ink-1: #00153d;
-  --mat-ink-2: #00153d;
-  --mat-ink-3: #00153d;
-  --mat-ink-4: #00153d;
-  --mat-ink-5: #ffffff;
-  --coh-aligned: #1b8fc6;
-  --coh-transitional: #3a4556;
-  --coh-incoherent: #262d38;
-  --coh-ink: #ffffff;
-  --coh-ink-inverse: #ffffff;
-  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
-  --stepper-bg: linear-gradient(160deg, #00102f 0%, #0a2a5a 60%, #0a5f94 125%);
+  /* Dark mode reverses the ramp: Coherent brightest on the dark surface. */
+  --mat-1: var(--colorBrandBackgroundInvertedPressed);
+  --mat-2: var(--colorBrandForeground2);
+  --mat-3: var(--colorBrandForeground1);
+  --mat-4: var(--colorBrandBackground);
+  --mat-5: var(--colorBrandBackgroundPressed);
+  --mat-ink-1: var(--colorNeutralForegroundInverted);
+  --mat-ink-2: var(--colorNeutralForegroundInverted);
+  --mat-ink-3: var(--colorNeutralForegroundInverted);
+  --mat-ink-4: var(--colorNeutralForegroundOnBrand);
+  --mat-ink-5: var(--colorNeutralForegroundOnBrand);
   color-scheme: dark;
+}
+
+/* Fluent canvas before React mounts and writes the tokens (no flash). */
+html {
+  background: #f5f5f5;
+}
+html.dark {
+  background: #141414;
 }
 
 .card-shadow {
   box-shadow: var(--card-shadow);
-}
-.stepper-bg {
-  background: var(--stepper-bg);
 }
 
 html {
@@ -160,8 +149,8 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--strokeWidthThick) solid var(--colorStrokeFocus2);
+  outline-offset: var(--strokeWidthThick);
 }
 
 @keyframes rise {
@@ -175,7 +164,7 @@ body {
   }
 }
 .animate-rise {
-  animation: rise 0.35s ease-out both;
+  animation: rise var(--durationSlow) var(--curveDecelerateMid) both;
 }
 
 @keyframes spike {

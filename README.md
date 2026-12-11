@@ -2,7 +2,9 @@
 
 A guided, presentation-ready walkthrough of the Field Service total operating model (TOM). One fictional client, **Meridian Industrial Equipment**, is taken end to end through four beats: Placement, Blueprint, Deviation, and Payoff.
 
-Built with Vite, React, TypeScript, and Tailwind, served as static assets by a Cloudflare Worker. The Worker also serves `POST /api/place`, which holds the placement scoring so the rubric never ships to the browser.
+Built with Vite, React, TypeScript, Microsoft Fluent 2 (Fluent UI React v9 components and design tokens), and Tailwind for layout, served as static assets by a Cloudflare Worker. The Worker also serves `POST /api/place`, which holds the placement scoring so the rubric never ships to the browser.
+
+Every color, radius, shadow and font comes from Fluent tokens. `useTheme()` writes the active Fluent theme (`webLightTheme` or `webDarkTheme`) as CSS variables on `<html>`, and `src/index.css` maps the app's semantic colors onto those variables.
 
 ## Run it locally
 

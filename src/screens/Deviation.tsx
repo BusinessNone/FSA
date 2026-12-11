@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MessageBar, MessageBarBody, ProgressBar, ToggleButton } from "@fluentui/react-components";
 import { config, deviations } from "../content";
 import type { DeviationRequest } from "../../shared/schema";
 import { Button, Card, cx, Icon, IllustrativeTag, SectionLabel, Tag } from "../components/ui";
@@ -56,8 +57,8 @@ export function Deviation({ decisions, setDecisions, guided }: Props) {
           <Button className={cueRing(active, "accept-all")} onClick={acceptAll}>
             Accept all
           </Button>
-          <Button variant="ghost" onClick={() => setDecisions({})}>
-            <Icon name="reset" /> Reset
+          <Button variant="ghost" icon={<Icon name="reset" />} onClick={() => setDecisions({})}>
+            Reset decisions
           </Button>
         </div>
       </div>
@@ -65,9 +66,11 @@ export function Deviation({ decisions, setDecisions, guided }: Props) {
       <Tally t={t} />
 
       {t.allAccepted && (
-        <Card className="animate-rise border-danger/60 bg-danger-soft p-5">
-          <p className="text-xl font-semibold text-danger">{deviations.punchline}</p>
-        </Card>
+        <MessageBar intent="error" layout="multiline" className="animate-rise">
+          <MessageBarBody>
+            <p className="py-2 text-xl font-semibold">{deviations.punchline}</p>
+          </MessageBarBody>
+        </MessageBar>
       )}
 
       <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
@@ -82,7 +85,7 @@ export function Deviation({ decisions, setDecisions, guided }: Props) {
 function Tally({ t }: { t: ReturnType<typeof tally> }) {
   const pct = Math.round((t.risk / maxRisk) * 100);
   const tone = t.levelIndex >= 3 ? "danger" : t.levelIndex >= 2 ? "warn" : "accent";
-  const bar = { accent: "bg-accent", warn: "bg-warn", danger: "bg-danger" }[tone];
+  const bar = ({ accent: "brand", warn: "warning", danger: "error" } as const)[tone];
   return (
     <Card className="z-20 p-4 shadow-sm md:sticky md:top-0">
       <div className="grid grid-cols-3 items-center gap-4 md:grid-cols-[auto_auto_auto_minmax(0,1fr)]">
@@ -94,8 +97,8 @@ function Tally({ t }: { t: ReturnType<typeof tally> }) {
             <SectionLabel>Delivery risk</SectionLabel>
             <IllustrativeTag />
           </div>
-          <div className="mt-2 h-3 overflow-hidden rounded-full bg-surface-2" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={t.level.label}>
-            <div key={t.level.label} className={cx("h-full rounded-full transition-all duration-700 ease-out", bar, t.levelIndex >= 3 && "animate-spike")} style={{ width: `${Math.max(pct, 2)}%` }} />
+          <div key={t.level.label} className={cx("mt-2", t.levelIndex >= 3 && "animate-spike")}>
+            <ProgressBar value={Math.max(pct, 2) / 100} color={bar} thickness="large" aria-label="Delivery risk" aria-valuetext={t.level.label} />
           </div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
             <span className={cx("font-semibold", { accent: "text-ink", warn: "text-warn", danger: "text-danger" }[tone])}>{t.level.label}</span>
@@ -134,13 +137,12 @@ function RequestCard({
 }) {
   const [askWhy, setAskWhy] = useState(false);
   const { active, complete } = useCues();
-  const effortTone = r.effort === "High" ? "danger" : r.effort === "Med" ? "warn" : "neutral";
+  const effortTone = r.effort === "High" ? "danger" : r.effort === "Med" ? "warn" : "success";
   return (
     <Card
       className={cx(
-        "flex flex-col p-5 transition",
-        decision === "accept" && "border-danger/60",
-        decision === "hold" && "border-accent/60",
+        "flex flex-col border p-5 transition",
+        decision === "accept" ? "border-danger" : decision === "hold" ? "border-accent" : "border-transparent",
         decision === "defer" && "opacity-75",
       )}
     >
@@ -148,7 +150,7 @@ function RequestCard({
       <p className="mt-1 text-sm text-muted">{r.context}</p>
 
       <div className="mt-4 rounded-lg bg-surface-2 p-3 text-sm">
-        <div className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-accent-text">Blueprint alternative</div>
+        <div className="mb-0.5 text-xs font-semibold text-accent-text">Blueprint alternative</div>
         {r.blueprintAlternative}
       </div>
 
@@ -175,17 +177,18 @@ function RequestCard({
       </dl>
 
       <div className="mt-4">
-        <button
-          type="button"
+        <Button
+          variant="link"
+          icon={<Icon name="question" />}
           onClick={() => {
             setAskWhy((a) => !a);
             complete("ask-why");
           }}
           aria-expanded={askWhy}
-          className={cx("inline-flex items-center gap-1.5 rounded-md px-1 -mx-1 text-sm font-medium text-accent-text hover:underline", cueTarget && cueRing(active, "ask-why"))}
+          className={cx("!-mx-2", cueTarget && cueRing(active, "ask-why"))}
         >
-          <Icon name="question" /> Ask why
-        </button>
+          Ask why
+        </Button>
         {askWhy && (
           <ul className="mt-2 space-y-1.5 border-l-2 border-accent pl-3 text-sm animate-rise">
             {r.askWhy.map((q) => (
@@ -198,24 +201,16 @@ function RequestCard({
       <div className="mt-auto pt-4">
         <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={`Decision for: ${r.request}`}>
           {choices.map((c) => (
-            <button
+            <ToggleButton
               key={c.id}
-              type="button"
+              size="small"
+              checked={decision === c.id}
+              icon={decision === c.id ? <Icon name="check" className="h-4 w-4" /> : undefined}
               onClick={() => onDecide(c.id)}
-              aria-pressed={decision === c.id}
-              className={cx(
-                "rounded-lg border px-2 py-2 text-xs font-semibold leading-tight transition",
-                decision === c.id
-                  ? c.id === "accept"
-                    ? "border-danger bg-danger text-white"
-                    : c.id === "hold"
-                      ? "border-accent bg-accent text-accent-ink"
-                      : "border-muted bg-muted text-surface"
-                  : "border-line text-muted hover:border-muted hover:text-ink",
-              )}
+              className="!h-auto !min-w-0 !py-1.5 !leading-tight"
             >
               {c.label}
-            </button>
+            </ToggleButton>
           ))}
         </div>
       </div>
