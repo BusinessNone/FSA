@@ -50,8 +50,8 @@
   --color-coh-trap: var(--coh-trap);
 }
 
-/* Fluent 2: every app color is a Fluent design token. useTheme() writes the active theme's
-   tokens (webLightTheme or webDarkTheme) as CSS variables on <html>, so these resolve everywhere,
+/* Fluent 2 with the RSM brand: every app color is a Fluent design token. useTheme() writes the
+   active theme's tokens (Fluent light or dark built from the RSM brand ramp) as CSS variables on <html>, so these resolve everywhere,
    portals included. */
 :root {
   --bg: var(--colorNeutralBackground3);
@@ -80,7 +80,7 @@
   --side-muted: var(--colorNeutralForeground3);
   --grid-head: var(--colorBrandBackgroundPressed);
   --grid-head-ink: var(--colorNeutralForegroundOnBrand);
-  /* Maturity ramp from the Fluent brand ramp: Coherent darkest to Incoherent lightest. */
+  /* Maturity ramp from the RSM brand ramp: Coherent darkest to Incoherent lightest. */
   --mat-1: var(--colorBrandBackgroundPressed);
   --mat-2: var(--colorBrandBackgroundSelected);
   --mat-3: var(--colorBrandBackground);
@@ -91,9 +91,10 @@
   --mat-ink-3: var(--colorNeutralForegroundOnBrand);
   --mat-ink-4: var(--colorNeutralForeground1);
   --mat-ink-5: var(--colorNeutralForeground1);
-  /* TOM coherence fills: brand aligned, light neutral transitional, strong neutral incoherent. */
-  --coh-aligned: var(--colorBrandBackground);
-  --coh-aligned-ink: var(--colorNeutralForegroundOnBrand);
+  /* TOM coherence fills, as in the RSM matrix: RSM blue aligned, light gray transitional,
+     dark gray incoherent, the trap outlined in RSM green. */
+  --coh-aligned: var(--colorBrandForegroundInverted);
+  --coh-aligned-ink: var(--colorNeutralForeground1);
   --coh-transitional: var(--colorNeutralStroke1);
   --coh-transitional-ink: var(--colorNeutralForeground1);
   --coh-incoherent: var(--colorNeutralForeground3);
@@ -104,6 +105,8 @@
 }
 
 .dark {
+  --coh-aligned: var(--colorBrandBackground);
+  --coh-aligned-ink: var(--colorNeutralForegroundOnBrand);
   /* Dark mode reverses the ramp: Coherent brightest on the dark surface. */
   --mat-1: var(--colorBrandBackgroundInvertedPressed);
   --mat-2: var(--colorBrandForeground2);
