@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CompoundButton, FluentProvider, MessageBar, MessageBarActions, MessageBarBody, Switch, Tab, TabList } from "@fluentui/react-components";
 import { client, config, deepCell, meridianAnswers, cellById, contrastCell, intake } from "./content";
 import { usePlacement } from "./lib/usePlacement";
 import { useTheme } from "./lib/theme";
@@ -6,7 +7,7 @@ import { Placement } from "./screens/Placement";
 import { Blueprint, type BlueprintTab } from "./screens/Blueprint";
 import { Deviation, type Decisions } from "./screens/Deviation";
 import { Payoff } from "./screens/Payoff";
-import { Button, cx, FictionalBadge, Icon } from "./components/ui";
+import { Button, cx, FictionalBadge, Icon, IconButton } from "./components/ui";
 import { CueContext, cueRing, type ActiveCue } from "./lib/cues";
 import type { CueId, Profile } from "../shared/schema";
 import { defaultProfile, isDemoRecord, loadStoredRecord, storeRecord, type CellRef, type RecordState } from "./lib/record";
@@ -56,7 +57,7 @@ export default function App() {
   const [saved, setSaved] = useState(initialRecord);
   const [decisions, setDecisions] = useState<Decisions>({});
   const placement = usePlacement(answers);
-  const { theme, toggle } = useTheme();
+  const { theme, fluentTheme, toggle } = useTheme();
   const [hints, setHints] = useState(readHints);
   const [cuesDone, setCuesDone] = useState<ReadonlySet<CueId>>(new Set());
   const [dwellStep, setDwellStep] = useState(-1);
@@ -167,6 +168,7 @@ export default function App() {
   const offDeep = current.beat > 1 && placedCell && placedCell.id !== deepCell.id;
 
   return (
+    <FluentProvider theme={fluentTheme} style={{ background: "transparent" }}>
     <CueContext.Provider value={cues}>
     <div className="flex h-dvh flex-col bg-bg text-ink lg:flex-row">
       <Sidebar mode={mode} setMode={setMode} step={step} setStep={setStep} theme={theme} toggleTheme={toggle} hints={hints} setHints={setHints} onOpenRecord={() => setRecordOpen(true)} onOpenCompare={() => setCompareOpen(true)} compareCount={compareEntries.length} recordProfile={demo ? undefined : profile} resumeName={demo ? saved?.profile.name : undefined} />
@@ -191,24 +193,24 @@ export default function App() {
               {demo ? (
                 <FictionalBadge />
               ) : (
-                <button type="button" onClick={() => setRecordOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-accent/50 bg-accent-soft px-3 py-1 text-xs text-accent-text">
-                  <span className="font-semibold">{profile.name}</span>
-                  <span aria-hidden>·</span>
-                  <span className="font-medium uppercase tracking-wide">Customer record</span>
-                </button>
+                <Button variant="secondary" shape="circular" size="small" icon={<Icon name="people" />} onClick={() => setRecordOpen(true)}>
+                  {profile.name} · Customer record
+                </Button>
               )}
             </header>
 
             {offDeep && (
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm">
-                <span>
+              <MessageBar intent="info" layout="multiline" className="mb-5">
+                <MessageBarBody>
                   Edited answers place {client.shortName} in {placedCell!.title}
                   {placedCell!.id === contrastCell.id ? " (contrast cell)" : " (blueprint in development)"}. This walkthrough continues with {client.shortName}'s cell, {deepCell.title}.
-                </span>
-                <Button onClick={restoreMeridian}>
-                  <Icon name="reset" /> Restore {client.shortName}'s answers
-                </Button>
-              </div>
+                </MessageBarBody>
+                <MessageBarActions>
+                  <Button size="small" icon={<Icon name="reset" />} onClick={restoreMeridian}>
+                    Restore {client.shortName}'s answers
+                  </Button>
+                </MessageBarActions>
+              </MessageBar>
             )}
 
             {current.id === "placement" && (
@@ -258,6 +260,7 @@ export default function App() {
       )}
     </div>
     </CueContext.Provider>
+    </FluentProvider>
   );
 }
 
@@ -308,20 +311,10 @@ function Sidebar({
       </div>
 
       <div className="px-5 pt-4">
-        <div className="grid grid-cols-2 rounded-lg bg-side-2 p-1 text-sm" role="radiogroup" aria-label="Mode">
-          {(["guided", "explore"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={mode === m}
-              onClick={() => setMode(m)}
-              className={cx("whitespace-nowrap rounded-md px-2 py-1.5 font-medium transition", mode === m ? "bg-side-ink text-side" : "text-side-muted hover:text-side-ink")}
-            >
-              {m === "guided" ? "Guided Tour" : "Explore"}
-            </button>
-          ))}
-        </div>
+        <TabList size="small" selectedValue={mode} onTabSelect={(_, d) => setMode(d.value as Mode)} aria-label="Mode">
+          <Tab value="guided">Guided tour</Tab>
+          <Tab value="explore">Explore</Tab>
+        </TabList>
       </div>
 
       <nav aria-label="Beats" className="hidden flex-1 px-3 py-4 lg:block">
@@ -346,10 +339,10 @@ function Sidebar({
                   <span
                     className={cx(
                       "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold",
-                      active ? "border-accent bg-accent text-accent-ink" : done ? "border-side-muted text-side-ink" : "border-side-line",
+                      active ? "border-accent bg-accent text-accent-ink" : done ? "border-side-muted text-side-ink" : "border-side-line text-side-muted",
                     )}
                   >
-                    {done ? <Icon name="check" className="h-3.5 w-3.5" /> : beat}
+                    {done ? <Icon name="check" className="h-4 w-4" /> : beat}
                   </span>
                   <span className="font-medium">{steps[0].beatLabel}</span>
                 </button>
@@ -379,43 +372,32 @@ function Sidebar({
         {!explore && (
           <>
             <p className="mt-3 px-2 text-xs text-side-muted">Use Next, Back, or the arrow keys. Switch to Explore to jump anywhere.</p>
-            <label className="mt-3 flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-side-muted hover:text-side-ink">
-              <span>Hints for the next move</span>
-              <input type="checkbox" checked={hints} onChange={(e) => setHints(e.target.checked)} className="h-4 w-4 cursor-pointer accent-[var(--accent)]" />
-            </label>
+            <Switch className="mt-2" checked={hints} onChange={(_, d) => setHints(d.checked)} label="Hints for the next move" />
           </>
         )}
       </nav>
 
       <div className="space-y-3 px-5 py-3 lg:border-t lg:border-side-line lg:py-4">
-        <button
-          type="button"
+        <CompoundButton
+          className="w-full !max-w-none !justify-start"
+          icon={<Icon name="people" />}
+          secondaryContent={recordName ?? (resumeName ? `Resume ${resumeName}` : "Capture, export, or reimport")}
           onClick={onOpenRecord}
-          className="flex w-full items-center justify-between gap-2 rounded-lg border border-side-line bg-side-2 px-3 py-2 text-left text-sm font-semibold text-side-ink transition hover:border-side-muted"
         >
-          <span className="min-w-0">
-            <span className="block">Customer record</span>
-            <span className="block truncate text-xs font-normal text-side-muted">{recordName ?? (resumeName ? `Resume ${resumeName}` : "Capture, export, or reimport")}</span>
-          </span>
-          <Icon name="download" />
-        </button>
-        <button
-          type="button"
+          Customer record
+        </CompoundButton>
+        <CompoundButton
+          className="w-full !max-w-none !justify-start"
+          icon={<Icon name="arrowRight" />}
+          secondaryContent={compareCount ? `${compareCount} customers loaded` : "By industry and TOM maturity"}
           onClick={onOpenCompare}
-          className="flex w-full items-center justify-between gap-2 rounded-lg border border-side-line px-3 py-2 text-left text-sm font-semibold text-side-ink transition hover:border-side-muted"
         >
-          <span className="min-w-0">
-            <span className="block">Compare customers</span>
-            <span className="block truncate text-xs font-normal text-side-muted">
-              {compareCount ? `${compareCount} customers loaded` : "By industry and TOM maturity"}
-            </span>
-          </span>
-          <span aria-hidden>→</span>
-        </button>
+          Compare customers
+        </CompoundButton>
         {recordProfile ? (
           <div className="hidden rounded-lg bg-side-2 p-3 lg:block">
             <div className="text-sm font-semibold">{recordProfile.name}</div>
-            <div className="mt-0.5 text-[0.7rem] font-semibold uppercase tracking-wide text-side-muted">Customer record</div>
+            <div className="mt-0.5 text-xs font-semibold text-side-muted">Customer record</div>
             <dl className="mt-2 space-y-0.5 text-xs">
               {(
                 [
@@ -433,12 +415,12 @@ function Sidebar({
                   </div>
                 ))}
             </dl>
-            <p className="mt-2 text-[0.7rem] text-side-muted">{client.record.notice}</p>
+            <p className="mt-2 text-xs text-side-muted">{client.record.notice}</p>
           </div>
         ) : (
         <div className="hidden rounded-lg bg-side-2 p-3 lg:block">
           <div className="text-sm font-semibold">{client.name}</div>
-          <div className="mt-0.5 text-[0.7rem] font-semibold uppercase tracking-wide text-side-muted">{client.fictionalBadge}</div>
+          <div className="mt-0.5 text-xs font-semibold text-side-muted">{client.fictionalBadge}</div>
           <p className="mt-2 text-xs leading-relaxed text-side-muted">{client.descriptor}</p>
           <dl className="mt-2 space-y-0.5 text-xs">
             {client.profile.map((p) => (
@@ -448,7 +430,7 @@ function Sidebar({
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-[0.7rem] text-side-muted">{client.figuresNote}</p>
+          <p className="mt-2 text-xs text-side-muted">{client.figuresNote}</p>
         </div>
         )}
         <div className="flex items-center justify-between text-xs text-side-muted">
@@ -457,14 +439,11 @@ function Sidebar({
             <br />
             {config.nextGrid}
           </span>
-          <button
-            type="button"
+          <IconButton
+            label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            icon={<Icon name={theme === "dark" ? "sun" : "moon"} />}
             onClick={toggleTheme}
-            className="rounded-md p-2 text-side-muted transition hover:bg-side-2 hover:text-side-ink"
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-          >
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
+          />
         </div>
       </div>
     </aside>
@@ -476,23 +455,29 @@ function TourBar({ step, setStep, onRestart, active }: { step: number; setStep: 
   return (
     <div className="border-t border-line bg-surface px-4 py-3 sm:px-8">
       <div className="mx-auto flex max-w-[110rem] items-center gap-4">
-        <Button className="shrink-0" onClick={() => setStep(step - 1)} disabled={step === 0} aria-label="Back">
-          <Icon name="arrowLeft" /> Back
+        <Button className="shrink-0" icon={<Icon name="arrowLeft" />} onClick={() => setStep(step - 1)} disabled={step === 0}>
+          Back
         </Button>
         <ol className="hidden min-w-0 flex-1 items-center gap-1.5 md:flex" aria-label="Tour progress">
           {tour.map((t, i) => (
             <li key={t.id} className="min-w-0 flex-1">
               <button type="button" onClick={() => setStep(i)} className="group block w-full text-left" aria-current={i === step ? "step" : undefined}>
                 <div className={cx("h-1 rounded-full transition", i <= step ? "bg-accent" : "bg-surface-2 group-hover:bg-line")} />
-                <div className={cx("mt-1 truncate text-[0.7rem]", i === step ? "font-semibold text-ink" : "text-muted")}>{t.title}</div>
+                <div className={cx("mt-1 truncate text-xs", i === step ? "font-semibold text-ink" : "text-muted")}>{t.title}</div>
               </button>
             </li>
           ))}
         </ol>
         <div className="flex-1 md:hidden" />
-        <span className="hidden shrink-0 text-xs text-muted 2xl:inline">← → keys</span>
-        <Button variant="primary" className={cx("shrink-0", cueRing(active, "next"))} onClick={() => (last ? onRestart() : setStep(step + 1))}>
-          {last ? "Restart tour" : "Next"} <Icon name={last ? "reset" : "arrowRight"} />
+        <span className="hidden shrink-0 text-xs text-muted 2xl:inline">Arrow keys move the tour</span>
+        <Button
+          variant="primary"
+          className={cx("shrink-0", cueRing(active, "next"))}
+          icon={<Icon name={last ? "reset" : "arrowRight"} />}
+          iconPosition="after"
+          onClick={() => (last ? onRestart() : setStep(step + 1))}
+        >
+          {last ? "Restart tour" : "Next"}
         </Button>
       </div>
     </div>

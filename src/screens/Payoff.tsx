@@ -1,3 +1,4 @@
+import { Badge } from "@fluentui/react-components";
 import { cells, client, deepCell, payoff } from "../content";
 import { Card, cx, Icon, SectionLabel, Tag } from "../components/ui";
 
@@ -40,7 +41,7 @@ export function Payoff({ guided }: { guided?: boolean }) {
             {payoff.staffing.levels.map((l) => (
               <div key={l.role} className="contents">
                 <div className="flex justify-center">
-                  <div className="h-6 rounded bg-muted/50 transition-all duration-700" style={{ width: `${Math.max(l.blankPage, 0.08) * 100}%` }} aria-hidden />
+                  <div className="h-6 rounded bg-[var(--colorNeutralStroke1)] transition-all duration-700" style={{ width: `${Math.max(l.blankPage, 0.08) * 100}%` }} aria-hidden />
                 </div>
                 <div className="text-center text-xs font-medium text-muted">{l.role}</div>
                 <div className="flex justify-center">
@@ -72,9 +73,9 @@ export function Payoff({ guided }: { guided?: boolean }) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="font-semibold">{t.title}</div>
                     {here && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-accent-ink">
-                        <Icon name="pin" className="h-3.5 w-3.5" /> {client.shortName}: {deepCell.title}
-                      </span>
+                      <Badge appearance="filled" color="brand" icon={<Icon name="pin" className="h-4 w-4" />}>
+                        {client.shortName}: {deepCell.title}
+                      </Badge>
                     )}
                   </div>
                   <p className="mt-1 text-sm text-muted">{t.description}</p>

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { Link, MessageBar, MessageBarBody, ProgressBar, Radio, RadioGroup, ToggleButton } from "@fluentui/react-components";
 import { cellById, client, contrastBlueprint, grid, intake, meridianAnswers, type GridCell } from "../content";
 import { cellId } from "../../shared/api";
 import type { CellRef } from "../lib/record";
 import type { PlacementState } from "../lib/usePlacement";
 import { GridView } from "../components/GridView";
 import { ModelGuide, modelsByMaturity } from "../components/ModelGuide";
-import { Button, Card, cx, Icon, SectionLabel, Tag } from "../components/ui";
+import { Button, Card, cx, Icon, IconButton, SectionLabel, Tag } from "../components/ui";
 import { cueRing, useCues, type ActiveCue } from "../lib/cues";
 
 const presetCue: Record<string, ActiveCue> = {
@@ -50,8 +51,8 @@ export function Placement({ answers, setAnswers, claimed, setClaimed, customerNa
             Intake
           </h2>
           {edited && (
-            <Button variant="ghost" onClick={restore} className="-my-1 text-xs">
-              <Icon name="reset" /> Restore {client.shortName}'s answers
+            <Button variant="ghost" size="small" icon={<Icon name="reset" />} onClick={restore}>
+              Restore {client.shortName}'s answers
             </Button>
           )}
         </div>
@@ -61,22 +62,19 @@ export function Placement({ answers, setAnswers, claimed, setClaimed, customerNa
             const active =
               intake.questions.every((q) => answers[q.id] === p.answers[q.id]) && claimed.row === p.claimed.row && claimed.column === p.claimed.column;
             return (
-              <button
+              <ToggleButton
                 key={p.id}
-                type="button"
+                size="small"
+                shape="circular"
+                checked={active}
                 onClick={() => {
                   setAnswers({ ...p.answers });
                   setClaimed({ ...p.claimed });
                 }}
-                aria-pressed={active}
-                className={cx(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition",
-                  cueRing(cue, presetCue[p.id] ?? null),
-                  active ? "border-accent bg-accent-soft text-accent-text" : "border-line text-muted hover:text-ink",
-                )}
+                className={cueRing(cue, presetCue[p.id] ?? null)}
               >
                 {p.label}
-              </button>
+              </ToggleButton>
             );
           })}
         </div>
@@ -105,9 +103,11 @@ export function Placement({ answers, setAnswers, claimed, setClaimed, customerNa
         </Card>
 
         {placement.status === "error" && (
-          <Card className="border-danger/50 p-4 text-sm">
-            The placement service did not respond. Run the app with <code>npm run dev</code> so the Worker serves <code>/api/place</code>.
-          </Card>
+          <MessageBar intent="error">
+            <MessageBarBody>
+              The placement service did not respond. Run the app with <code>npm run dev</code> so the Worker serves <code>/api/place</code>.
+            </MessageBarBody>
+          </MessageBar>
         )}
 
         {placed && placement.result && (
@@ -158,8 +158,8 @@ function PlacementResult({
 
       {cell.depth === "deep" && (
         <div className="mt-4">
-          <Button variant="primary" className={cueRing(active, "next")} onClick={onOpenBlueprint}>
-            Open the blueprint <Icon name="arrowRight" />
+          <Button className={cueRing(active, "next")} icon={<Icon name="arrowRight" />} iconPosition="after" onClick={onOpenBlueprint}>
+            Open the blueprint
           </Button>
         </div>
       )}
@@ -174,7 +174,7 @@ function PlacementResult({
               <ul className="mt-2 space-y-1.5 text-sm">
                 {contrastBlueprint.focusJobs.map((j) => (
                   <li key={j} className="flex gap-2">
-                    <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
+                    <Icon name="check" className="mt-0.5 h-4 w-4 text-muted" />
                     {j}
                   </li>
                 ))}
@@ -195,8 +195,8 @@ function PlacementResult({
               </ul>
             </div>
           </div>
-          <Button className={cueRing(active, "return-meridian")} onClick={onRestore}>
-            <Icon name="reset" /> Return to {client.shortName}'s answers
+          <Button className={cueRing(active, "return-meridian")} icon={<Icon name="reset" />} onClick={onRestore}>
+            Return to {client.shortName}'s answers
           </Button>
         </div>
       )}
@@ -207,8 +207,8 @@ function PlacementResult({
           <p className="text-sm">
             The blueprint for this cell is in development. The method is the same; the pre-built content is not ready yet.
           </p>
-          <Button className={cueRing(active, "return-meridian")} onClick={onRestore}>
-            <Icon name="reset" /> Return to {client.shortName}'s cell
+          <Button className={cueRing(active, "return-meridian")} icon={<Icon name="reset" />} onClick={onRestore}>
+            Return to {client.shortName}'s cell
           </Button>
         </div>
       )}
@@ -231,9 +231,7 @@ function InspectCell({ cell, onClose }: { cell: GridCell; onClose: () => void })
             </p>
           )}
         </div>
-        <Button variant="ghost" onClick={onClose} aria-label="Close cell detail" className="-mr-2 -mt-1">
-          ×
-        </Button>
+        <IconButton label="Close cell detail" icon={<Icon name="dismiss" />} onClick={onClose} className="-mr-2 -mt-1" />
       </div>
     </Card>
   );
@@ -279,18 +277,21 @@ function IntakeStepper({
   const q = index > 0 ? intake.questions[index - 1] : undefined;
   const claim = intake.claim;
   const claimedTitle = cellById(cellId(claimed.row, claimed.column))?.title;
-  const acButton = "inline-flex items-center justify-center gap-1.5 rounded px-4 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40";
-
-  const choice = (name: string, value: string, checked: boolean, label: string, onChange: () => void, hint?: string) => (
-    <label key={value} className="flex cursor-pointer items-start gap-2.5 rounded px-1.5 py-1.5 text-sm hover:bg-surface-2">
-      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent-text)]" />
-      <span className={cx("flex-1 leading-snug text-ink", checked && "font-semibold")}>{label}</span>
-      {hint && <span className="shrink-0 text-[0.7rem] text-muted">{hint}</span>}
-    </label>
+  const choice = (value: string, checked: boolean, label: string, hint?: string) => (
+    <Radio
+      key={value}
+      value={value}
+      label={
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className={cx("leading-snug text-ink", checked && "font-semibold")}>{label}</span>
+          {hint && <span className="text-xs text-muted">{hint}</span>}
+        </span>
+      }
+    />
   );
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
+    <div className="card-shadow overflow-hidden rounded-xl bg-surface">
       <div className="flex items-center gap-3 bg-surface-2 px-4 py-3">
         <img src="/favicon.svg" alt="" className="h-9 w-9 rounded" />
         <div className="min-w-0 flex-1">
@@ -299,67 +300,77 @@ function IntakeStepper({
             {customerName} · {index === 0 ? "Claim" : `Question ${index} of ${total - 1}`}
           </div>
         </div>
-        <button type="button" onClick={onOpenRecord} className="shrink-0 rounded px-2 py-1 text-xs font-semibold text-accent-text hover:bg-surface">
+        <Button variant="link" size="small" icon={<Icon name="upload" />} onClick={onOpenRecord} className="shrink-0">
           Reimport past answers
-        </button>
+        </Button>
       </div>
-      <div className="flex h-1 bg-line" aria-hidden>
-        <div className="bg-accent transition-all duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
-      </div>
+      <ProgressBar value={(index + 1) / total} thickness="medium" shape="square" aria-label="Intake progress" />
 
       {!q ? (
         <fieldset key="claim" className="animate-rise px-4 pb-4 pt-4">
           <legend className="sr-only">{claim.prompt}</legend>
-          <div className="text-xs font-semibold uppercase tracking-wide text-accent-text">{claim.short}</div>
+          <div className="text-xs font-semibold text-accent-text">{claim.short}</div>
           <p className="mt-1 text-lg font-bold leading-snug text-ink">{claim.prompt}</p>
           <p className="mt-1 text-sm text-muted">{claim.help}</p>
-          <div role="radiogroup" aria-label={claim.rowPrompt} className="mt-3">
+          <div className="mt-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2 px-1.5">
-              <span className="text-xs font-semibold text-muted">{claim.rowPrompt}</span>
-              <button type="button" onClick={() => setGuideRow(claimed.row)} className="text-xs font-semibold text-accent-text hover:underline">
+              <span id="claim-row-label" className="text-sm font-semibold text-ink">{claim.rowPrompt}</span>
+              <Link as="button" onClick={() => setGuideRow(claimed.row)} className="text-xs">
                 Conversation guide: {grid.rows.find((r) => r.id === claimed.row)?.profile.model}
-              </button>
+              </Link>
             </div>
             <p className="mt-0.5 px-1.5 text-xs text-muted">{claim.rowHelp}</p>
-            <div className="mt-2 space-y-2">
+            <RadioGroup
+              aria-labelledby="claim-row-label"
+              value={claimed.row}
+              onChange={(_, d) => setClaimed({ ...claimed, row: d.value })}
+              className="mt-2 !gap-2"
+            >
               {modelsByMaturity.map((r) => {
                 const checked = claimed.row === r.id;
                 return (
-                  <label
+                  <div
                     key={r.id}
-                    className={cx(
-                      "flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 transition",
-                      checked ? "border-accent bg-accent-soft" : "border-line hover:bg-surface-2",
-                    )}
+                    className={cx("rounded-lg border transition", checked ? "border-accent bg-accent-soft" : "border-line hover:bg-surface-2")}
                   >
-                    <input type="radio" name="claim-row" value={r.id} checked={checked} onChange={() => setClaimed({ ...claimed, row: r.id })} className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent-text)]" />
-                    <span className="min-w-0 flex-1">
+                  <Radio
+                    value={r.id}
+                    className="w-full"
+                    label={
+                    <span className="block min-w-0">
                       <span className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className={cx("text-sm text-ink", checked ? "font-bold" : "font-semibold")}>
                           {r.profile.model} <span className="font-normal text-muted">({r.label})</span>
                         </span>
-                        {r.id === claim.meridian.row && !checked && <span className="text-[0.7rem] text-muted">{client.shortName}</span>}
+                        {r.id === claim.meridian.row && !checked && <span className="text-xs text-muted">{client.shortName}</span>}
                       </span>
                       <span className="mt-1 grid gap-1 text-xs leading-snug text-ink sm:grid-cols-3 sm:gap-3">
                         {claim.selfRating.map((q) => (
                           <span key={q.id} title={q.prompt}>
-                            <span className="block text-[0.65rem] font-semibold uppercase tracking-wide text-muted">{q.short}</span>“{r.profile.says[q.id]}”
+                            <span className="block text-xs font-semibold text-muted">{q.short}</span>“{r.profile.says[q.id]}”
                           </span>
                         ))}
                       </span>
                     </span>
-                  </label>
+                    }
+                  />
+                  </div>
                 );
               })}
-            </div>
+            </RadioGroup>
           </div>
-          <div role="radiogroup" aria-label={claim.columnPrompt} className="mt-4">
-            <div className="mb-1 px-1.5 text-xs font-semibold text-muted">{claim.columnPrompt}</div>
-            <div className="grid sm:grid-cols-2">
+          <div className="mt-4">
+            <div id="claim-col-label" className="mb-1 px-1.5 text-sm font-semibold text-ink">{claim.columnPrompt}</div>
+            <RadioGroup
+              aria-labelledby="claim-col-label"
+              value={claimed.column}
+              onChange={(_, d) => setClaimed({ ...claimed, column: d.value })}
+              className="sm:!grid sm:grid-cols-2"
+            >
               {grid.columns.map((c) =>
-                choice("claim-col", c.id, claimed.column === c.id, c.label, () => setClaimed({ ...claimed, column: c.id }), c.id === claim.meridian.column && claimed.column !== c.id ? `${client.shortName}` : undefined),
+                choice(c.id, claimed.column === c.id, c.label, c.id === claim.meridian.column && claimed.column !== c.id ? `${client.shortName}` : undefined),
               )}
-            </div>
+            </RadioGroup>
           </div>
           {guideRow && <ModelGuide rowId={guideRow} onClose={() => setGuideRow(undefined)} onSwitch={setGuideRow} />}
         </fieldset>
@@ -368,43 +379,36 @@ function IntakeStepper({
           <legend className="sr-only">
             Question {index} of {total - 1}
           </legend>
-          <div className="text-xs font-semibold uppercase tracking-wide text-accent-text">{q.short}</div>
-          <p className="mt-1 text-lg font-bold leading-snug text-ink">{q.prompt}</p>
-          <div className="mt-3 space-y-1" role="radiogroup" aria-label={q.prompt}>
+          <div className="text-xs font-semibold text-accent-text">{q.short}</div>
+          <p id={`q-${q.id}-label`} className="mt-1 text-lg font-bold leading-snug text-ink">{q.prompt}</p>
+          <RadioGroup className="mt-3" aria-labelledby={`q-${q.id}-label`} value={answers[q.id] ?? ""} onChange={(_, d) => setAnswers({ ...answers, [q.id]: d.value })}>
             {q.options.map((o) =>
-              choice(
-                `q-${q.id}`,
-                o.id,
-                answers[q.id] === o.id,
-                o.label,
-                () => setAnswers({ ...answers, [q.id]: o.id }),
-                o.id === q.meridianAnswer && answers[q.id] !== o.id ? `${client.shortName}'s answer` : undefined,
-              ),
+              choice(o.id, answers[q.id] === o.id, o.label, o.id === q.meridianAnswer && answers[q.id] !== o.id ? `${client.shortName}'s answer` : undefined),
             )}
-          </div>
+          </RadioGroup>
         </fieldset>
       )}
 
       <div className="border-t border-line px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setIndex(index - 1)} disabled={index === 0} className={cx(acButton, "border border-line bg-surface text-ink hover:bg-surface-2")}>
-            Back
-          </button>
-          <button type="button" onClick={() => setIndex(index + 1)} disabled={last} className={cx(acButton, "bg-accent-text text-white hover:opacity-90 dark:bg-accent dark:text-accent-ink")}>
-            Next
-          </button>
-          <button type="button" onClick={() => setShowFacts((v) => !v)} aria-expanded={showFacts} className={cx(acButton, "ml-auto px-2 text-accent-text hover:bg-surface-2")}>
-            {showFacts ? "Hide answers" : "All answers"}
-          </button>
+          <Button icon={<Icon name="arrowLeft" />} onClick={() => setIndex(index - 1)} disabled={index === 0}>
+            Previous question
+          </Button>
+          <Button icon={<Icon name="arrowRight" />} iconPosition="after" onClick={() => setIndex(index + 1)} disabled={last}>
+            Next question
+          </Button>
+          <Button variant="link" onClick={() => setShowFacts((v) => !v)} aria-expanded={showFacts} className="!ml-auto">
+            {showFacts ? "Hide answers" : "Show all answers"}
+          </Button>
         </div>
       </div>
 
       {showFacts && (
         <dl className="animate-rise grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1.5 border-t border-line bg-surface-2/60 px-4 py-3 text-sm">
           <dt className="font-semibold text-ink">
-            <button type="button" onClick={() => setIndex(0)} className="text-left hover:underline">
+            <Link as="button" onClick={() => setIndex(0)} className="!text-left">
               {claim.short}
-            </button>
+            </Link>
           </dt>
           <dd className="text-muted">{claimedTitle}</dd>
           {intake.questions.map((item, i) => {
@@ -413,9 +417,9 @@ function IntakeStepper({
             return (
               <div key={item.id} className="contents">
                 <dt className="font-semibold text-ink">
-                  <button type="button" onClick={() => setIndex(i + 1)} className="text-left hover:underline">
+                  <Link as="button" onClick={() => setIndex(i + 1)} className="!text-left">
                     {item.short}
-                  </button>
+                  </Link>
                 </dt>
                 <dd className={cx("text-muted", changed && "font-medium text-accent-text")}>{answer?.label}</dd>
               </div>
@@ -431,7 +435,7 @@ function SaysDoes({ claimed, actual, name }: { claimed: GridCell; actual: GridCe
   const gap = claimed.id !== actual.id;
   const fill = (t: string) => t.replace("{name}", name).replace("{claimed}", claimed.title).replace("{actual}", actual.title);
   return (
-    <div className={cx("mt-3 rounded-lg border px-3 py-2.5 text-sm", gap ? "border-warn/50 bg-warn-soft" : "border-positive/40 bg-positive-soft")}>
+    <div className={cx("mt-3 rounded-lg border px-3 py-2.5 text-sm", gap ? "border-[var(--colorStatusWarningBorder1)] bg-warn-soft" : "border-[var(--colorStatusSuccessBorder1)] bg-positive-soft")}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-full border-2 border-ink border-dashed" aria-hidden /> Says: {claimed.title}

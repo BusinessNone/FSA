@@ -10,13 +10,13 @@ const depthLabel: Record<GridCell["depth"], string> = {
   coming: grid.comingLabel,
 };
 
-// Cell fills follow the RSM TOM matrix: blue aligned, light gray transitional,
-// dark gray incoherent, and the trap outlined in green.
+// Cell fills follow the TOM matrix in Fluent tokens: brand aligned, light neutral transitional,
+// strong neutral incoherent, and the trap outlined in green.
 const coherenceStyle: Record<Coherence, string> = {
-  aligned: "bg-coh-aligned text-coh-ink border-transparent",
-  transitional: "bg-coh-transitional text-coh-ink border-transparent dark:text-ink",
-  incoherent: "bg-coh-incoherent text-coh-ink-inverse border-transparent",
-  trap: "bg-surface text-ink border-positive border-2",
+  aligned: "bg-coh-aligned text-coh-aligned-ink border-transparent",
+  transitional: "bg-coh-transitional text-coh-transitional-ink border-transparent",
+  incoherent: "bg-coh-incoherent text-coh-incoherent-ink border-transparent",
+  trap: "bg-surface text-ink border-coh-trap border-2",
 };
 
 const coherenceLabel = Object.fromEntries(grid.coherence.map((c) => [c.id, c.label])) as Record<Coherence, string>;
@@ -37,7 +37,7 @@ export function GridView({ placedId, claimedId, selectedId, onSelect, pending }:
       {/* On narrow screens the grid scrolls inside its card instead of widening the page. */}
       <div className="-mx-1 overflow-x-auto px-1 pb-1 pt-1">
       <div className="grid min-w-[38rem] gap-2" style={{ gridTemplateColumns: "minmax(6.5rem, 0.7fr) repeat(4, minmax(0, 1fr))" }}>
-        <div className="flex items-end pb-1 text-[0.7rem] font-semibold uppercase tracking-wider text-muted">{grid.rowAxisLabel} ↑</div>
+        <div className="flex items-end pb-1 text-xs font-semibold text-muted">{grid.rowAxisLabel} <Icon name="arrowUp" className="ml-1 h-3.5 w-3.5" /></div>
         {grid.columns.map((c) => (
           <div key={c.id} className="rounded-lg bg-grid-head px-2 py-1.5 text-center text-sm font-semibold leading-tight text-grid-head-ink" title={c.description}>
             {c.label}
@@ -47,7 +47,7 @@ export function GridView({ placedId, claimedId, selectedId, onSelect, pending }:
           <Row key={r.id} rowId={r.id} label={r.label} description={r.description} onOpenGuide={() => setGuideRow(r.id)} placedId={placedId} claimedId={claimedId} selectedId={selectedId} onSelect={onSelect} pending={pending} />
         ))}
         <div />
-        <div className="col-span-4 pt-1 text-center text-[0.7rem] font-semibold uppercase tracking-wider text-muted">{grid.columnAxisLabel} →</div>
+        <div className="col-span-4 pt-1 text-center text-xs font-semibold text-muted">{grid.columnAxisLabel} <Icon name="arrowRight" className="ml-1 inline h-3.5 w-3.5 align-[-2px]" /></div>
       </div>
       </div>
 
@@ -63,11 +63,11 @@ export function GridView({ placedId, claimedId, selectedId, onSelect, pending }:
           {grid.comingLabel}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="rounded-full border-2 border-dashed border-ink px-1.5 text-[0.65rem] font-semibold text-ink">Says</span>
+          <span className="rounded-full border-2 border-dashed border-ink px-1.5 text-[0.625rem] font-semibold text-ink">Says</span>
           where the client claims to be
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="rounded-full bg-ink px-1.5 text-[0.65rem] font-semibold text-surface">Does</span>
+          <span className="rounded-full bg-ink px-1.5 text-[0.625rem] font-semibold text-surface">Does</span>
           where its answers place it
         </span>
       </div>
@@ -90,7 +90,7 @@ function Row({ rowId, label, description, onOpenGuide, placedId, claimedId, sele
         className="group flex flex-col items-start justify-center rounded-lg bg-grid-head px-2 text-left text-sm font-semibold leading-tight text-grid-head-ink hover:opacity-90"
       >
         {label}
-        <span className="mt-1 text-[0.65rem] font-medium opacity-75 group-hover:underline">Conversation guide</span>
+        <span className="mt-1 text-[0.625rem] font-medium opacity-75 group-hover:underline">Conversation guide</span>
       </button>
       {cells
         .filter((c) => c.row === rowId)
@@ -115,27 +115,27 @@ function Row({ rowId, label, description, onOpenGuide, placedId, claimedId, sele
                 placed && pending && "opacity-60",
               )}
             >
-              <span className="text-[0.7rem] font-bold uppercase tracking-wide opacity-80">{coherenceLabel[c.coherence]}</span>
+              <span className="text-xs font-bold opacity-80">{coherenceLabel[c.coherence]}</span>
               <span className="mt-1 text-xs font-medium leading-snug">{c.signal}</span>
               <span className="mt-2 flex flex-wrap items-center justify-between gap-1">
                 {placed || claimed ? (
                   <span className="flex flex-wrap gap-1">
                     {claimed && (
-                      <span className="inline-flex items-center gap-1 rounded-full border-2 border-dashed border-current bg-surface/80 px-2 py-0.5 text-[0.7rem] font-semibold text-ink animate-rise">
+                      <span className="inline-flex items-center gap-1 rounded-full border-2 border-dashed border-current bg-surface/80 px-2 py-0.5 text-xs font-semibold text-ink animate-rise">
                         Says
                       </span>
                     )}
                     {placed && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[0.7rem] font-semibold text-surface animate-rise">
-                        <Icon name="pin" className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-surface animate-rise">
+                        <Icon name="pin" className="h-3.5 w-3.5" />
                         Does
                       </span>
                     )}
                   </span>
                 ) : (
-                  <span className={cx("text-[0.65rem] font-semibold opacity-75", coming && "italic")}>{c.depth === "coming" ? "In development" : depthLabel[c.depth]}</span>
+                  <span className={cx("text-[0.625rem] font-semibold opacity-75", coming && "italic")}>{c.depth === "coming" ? "In development" : depthLabel[c.depth]}</span>
                 )}
-                {c.depth === "deep" && !placed && <Icon name="check" className="h-3.5 w-3.5 opacity-75" />}
+                {c.depth === "deep" && !placed && <Icon name="check" className="h-4 w-4 opacity-75" />}
               </span>
             </button>
           );
