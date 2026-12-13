@@ -37,9 +37,9 @@ export function ModelGuide({ rowId, onClose, onSwitch }: { rowId: string; onClos
           <DialogContent>
         <div className="grid gap-5 py-2 md:grid-cols-[11rem_repeat(3,minmax(0,1fr))]">
           <section className="rounded-lg bg-grid-head p-3 text-grid-head-ink">
-            <div className="text-xs font-semibold opacity-80">Likely audience</div>
+            <div className="text-xs font-semibold">Likely audience</div>
             <div className="mt-1 text-lg font-bold leading-snug">{p.audience}</div>
-            <div className="mt-3 text-xs font-semibold opacity-80">They say</div>
+            <div className="mt-3 text-xs font-semibold">They say</div>
             <ul className="mt-1 space-y-2 text-xs leading-snug">
               {intake.claim.selfRating.map((q) => (
                 <li key={q.id}>“{p.says[q.id]}”</li>

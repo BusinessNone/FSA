@@ -63,11 +63,11 @@ export function GridView({ placedId, claimedId, selectedId, onSelect, pending }:
           {grid.comingLabel}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="rounded-full border-2 border-dashed border-ink px-1.5 text-[0.625rem] font-semibold text-ink">Says</span>
+          <span className="rounded-full border-2 border-dashed border-ink px-1.5 text-xs font-semibold text-ink">Says</span>
           where the client claims to be
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="rounded-full bg-ink px-1.5 text-[0.625rem] font-semibold text-surface">Does</span>
+          <span className="rounded-full bg-ink px-1.5 text-xs font-semibold text-surface">Does</span>
           where its answers place it
         </span>
       </div>
@@ -90,7 +90,7 @@ function Row({ rowId, label, description, onOpenGuide, placedId, claimedId, sele
         className="group flex flex-col items-start justify-center rounded-lg bg-grid-head px-2 text-left text-sm font-semibold leading-tight text-grid-head-ink hover:opacity-90"
       >
         {label}
-        <span className="mt-1 text-[0.625rem] font-medium opacity-75 group-hover:underline">Conversation guide</span>
+        <span className="mt-1 text-xs font-medium group-hover:underline">Conversation guide</span>
       </button>
       {cells
         .filter((c) => c.row === rowId)
@@ -109,13 +109,14 @@ function Row({ rowId, label, description, onOpenGuide, placedId, claimedId, sele
               className={cx(
                 "relative flex min-h-[6rem] min-w-0 flex-col justify-between rounded-lg border p-2.5 text-left transition",
                 coherenceStyle[c.coherence],
-                coming && !placed && !claimed && "opacity-55 hover:opacity-90",
-                placed && "z-10 opacity-100 ring-4 ring-ink ring-offset-2 ring-offset-surface",
+                // In-development cells keep full color and contrast; a dashed inner outline marks them.
+                coming && "outline-1 outline-dashed -outline-offset-4 outline-current",
+                placed && "z-10 ring-4 ring-ink ring-offset-2 ring-offset-surface",
                 selected && !placed && "ring-2 ring-muted ring-offset-1 ring-offset-surface",
-                placed && pending && "opacity-60",
+                placed && pending && "cursor-progress",
               )}
             >
-              <span className="text-xs font-bold opacity-80">{coherenceLabel[c.coherence]}</span>
+              <span className="text-xs font-bold">{coherenceLabel[c.coherence]}</span>
               <span className="mt-1 text-xs font-medium leading-snug">{c.signal}</span>
               <span className="mt-2 flex flex-wrap items-center justify-between gap-1">
                 {placed || claimed ? (
@@ -133,9 +134,9 @@ function Row({ rowId, label, description, onOpenGuide, placedId, claimedId, sele
                     )}
                   </span>
                 ) : (
-                  <span className={cx("text-[0.625rem] font-semibold opacity-75", coming && "italic")}>{c.depth === "coming" ? "In development" : depthLabel[c.depth]}</span>
+                  <span className={cx("text-xs font-semibold", coming && "italic")}>{c.depth === "coming" ? "In development" : depthLabel[c.depth]}</span>
                 )}
-                {c.depth === "deep" && !placed && <Icon name="check" className="h-4 w-4 opacity-75" />}
+                {c.depth === "deep" && !placed && <Icon name="check" className="h-4 w-4" />}
               </span>
             </button>
           );
